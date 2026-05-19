@@ -16,8 +16,8 @@ services:
     runtime: docker
     plan: free
     region: oregon
-    dockerfilePath: ./backend/Dockerfile
-    dockerContext: ./backend
+    dockerfilePath: backend/Dockerfile
+    dockerContext: backend
     healthCheckPath: /api/health
     envVars:
       - key: DATABASE_URL
@@ -46,8 +46,8 @@ services:
     runtime: docker
     plan: free
     region: oregon
-    dockerfilePath: ./frontend/Dockerfile
-    dockerContext: ./frontend
+    dockerfilePath: frontend/Dockerfile
+    dockerContext: frontend
     envVars:
       - key: NEXT_PUBLIC_API_URL
         fromService:
