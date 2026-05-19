@@ -1,0 +1,266 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+@import url('https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap');
+
+/* ──────────────────────────────────────────────────────
+   BIOPUNK DATA TERMINAL
+   Organic bioluminescent chaos beneath geometric order
+   ────────────────────────────────────────────────────── */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --lime: #C8F135;
+  --lime-dim: rgba(200, 241, 53, 0.12);
+  --lime-glow: rgba(200, 241, 53, 0.25);
+  --coral: #FF6B35;
+  --coral-dim: rgba(255, 107, 53, 0.12);
+  --amber: #FFB800;
+  --amber-dim: rgba(255, 184, 0, 0.12);
+  --mint: #39D98A;
+  --mint-dim: rgba(57, 217, 138, 0.12);
+  --red: #FF3366;
+  --red-dim: rgba(255, 51, 102, 0.12);
+  --void: #0B0C0E;
+  --surface: #111316;
+  --surface-2: #161920;
+  --border: rgba(99, 107, 120, 0.08);
+  --border-hover: rgba(200, 241, 53, 0.12);
+  --text: #EDF0F4;
+  --text-dim: #636B78;
+  --text-subtle: rgba(99, 107, 120, 0.5);
+  --sidebar-width: 240px;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Outfit', sans-serif;
+  background: var(--void);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── ATMOSPHERIC BACKGROUND ───────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 50% at 80% 10%, rgba(200, 241, 53, 0.045) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 60% at 15% 85%, rgba(255, 107, 53, 0.035) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(57, 217, 138, 0.02) 0%, transparent 70%);
+}
+
+/* Noise grain overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* All content sits above background layers */
+#__next > * { position: relative; z-index: 1; }
+
+/* ── TYPOGRAPHY UTILITIES ─────────────────────────────── */
+.font-display { font-family: 'Clash Display', 'Outfit', sans-serif; }
+.font-mono    { font-family: 'DM Mono', monospace; }
+.font-body    { font-family: 'Outfit', sans-serif; }
+
+.label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.data-value {
+  font-family: 'DM Mono', monospace;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* ── ACCENT DOTS ──────────────────────────────────────── */
+.accent-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 8px var(--lime-glow);
+}
+
+/* ── CARD VARIANTS ────────────────────────────────────── */
+.card-highlight {
+  border-color: var(--border-hover) !important;
+  box-shadow: 0 0 0 1px rgba(200, 241, 53, 0.06), inset 0 1px 0 rgba(200, 241, 53, 0.04) !important;
+}
+
+.card-coral {
+  border-color: rgba(255, 107, 53, 0.12) !important;
+  box-shadow: 0 0 0 1px rgba(255, 107, 53, 0.06) !important;
+}
+
+/* ── GLOW CHIPS ───────────────────────────────────────── */
+.chip-lime {
+  background: var(--lime-dim) !important;
+  color: var(--lime) !important;
+  border: 1px solid rgba(200, 241, 53, 0.15) !important;
+}
+.chip-coral {
+  background: var(--coral-dim) !important;
+  color: var(--coral) !important;
+  border: 1px solid rgba(255, 107, 53, 0.15) !important;
+}
+.chip-amber {
+  background: var(--amber-dim) !important;
+  color: var(--amber) !important;
+  border: 1px solid rgba(255, 184, 0, 0.15) !important;
+}
+.chip-mint {
+  background: var(--mint-dim) !important;
+  color: var(--mint) !important;
+  border: 1px solid rgba(57, 217, 138, 0.15) !important;
+}
+.chip-red {
+  background: var(--red-dim) !important;
+  color: var(--red) !important;
+  border: 1px solid rgba(255, 51, 102, 0.15) !important;
+}
+
+/* ── GLOW TEXT ────────────────────────────────────────── */
+.text-lime   { color: var(--lime); }
+.text-coral  { color: var(--coral); }
+.text-amber  { color: var(--amber); }
+.text-mint   { color: var(--mint); }
+.text-red    { color: var(--red); }
+.text-dim    { color: var(--text-dim); }
+
+/* ── DECORATIVE BORDERS ───────────────────────────────── */
+.border-lime { border-left: 3px solid var(--lime) !important; }
+.border-coral { border-left: 3px solid var(--coral) !important; }
+.border-amber { border-left: 3px solid var(--amber) !important; }
+.border-mint  { border-left: 3px solid var(--mint) !important; }
+.border-red   { border-left: 3px solid var(--red) !important; }
+
+/* ── INDEX BADGE ──────────────────────────────────────── */
+.index-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: rgba(200, 241, 53, 0.06);
+  border: 1px solid rgba(200, 241, 53, 0.1);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--lime);
+}
+
+/* ── STAT TILE ────────────────────────────────────────── */
+.stat-tile {
+  position: relative;
+  overflow: hidden;
+}
+.stat-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 100% 0%, var(--lime-dim) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.stat-tile:hover::after { opacity: 1; }
+
+/* ── ANIMATIONS ───────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes slideRight {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes pulse-lime {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(200, 241, 53, 0); }
+  50% { box-shadow: 0 0 0 6px rgba(200, 241, 53, 0.08); }
+}
+@keyframes blob-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%       { transform: translate(20px, -15px) scale(1.05); }
+  66%       { transform: translate(-10px, 10px) scale(0.97); }
+}
+
+.animate-fade-up  { animation: fadeUp  0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-fade-in  { animation: fadeIn  0.4s ease both; }
+.animate-slide-right { animation: slideRight 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-scale-in { animation: scaleIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Stagger delays */
+.stagger-1  { animation-delay: 0.04s; }
+.stagger-2  { animation-delay: 0.08s; }
+.stagger-3  { animation-delay: 0.12s; }
+.stagger-4  { animation-delay: 0.16s; }
+.stagger-5  { animation-delay: 0.20s; }
+.stagger-6  { animation-delay: 0.24s; }
+.stagger-7  { animation-delay: 0.28s; }
+.stagger-8  { animation-delay: 0.32s; }
+.stagger-9  { animation-delay: 0.36s; }
+.stagger-10 { animation-delay: 0.40s; }
+
+/* ── SCROLLBAR ────────────────────────────────────────── */
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #1C1F24; border-radius: 2px; }
+
+/* ── PROGRESS BAR ─────────────────────────────────────── */
+.progress-lime .MuiLinearProgress-bar {
+  background: linear-gradient(90deg, var(--lime), #D9F962) !important;
+}
+.progress-coral .MuiLinearProgress-bar {
+  background: linear-gradient(90deg, var(--coral), #FF8F65) !important;
+}
+.progress-mint .MuiLinearProgress-bar {
+  background: linear-gradient(90deg, var(--mint), #5FE3A4) !important;
+}
+.progress-amber .MuiLinearProgress-bar {
+  background: linear-gradient(90deg, var(--amber), #FFD033) !important;
+}
+
+/* ── BLOB ORB DECORATIONS ─────────────────────────────── */
+.blob-orb {
+  border-radius: 50%;
+  filter: blur(60px);
+  animation: blob-drift 12s ease-in-out infinite;
+  pointer-events: none;
+}
