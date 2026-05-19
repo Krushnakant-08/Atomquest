@@ -38,7 +38,7 @@ services:
         fromService:
           type: web
           name: atomquest-frontend
-          property: hostURL
+          property: host
 
   # ── Frontend ────────────────────────────────
   - type: web
