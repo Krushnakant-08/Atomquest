@@ -89,45 +89,35 @@ npm run dev
 
 ## 📋 Features
 
-### Phase 1–2: Foundation
-- ✅ Monorepo structure (frontend + backend)
-- ✅ PostgreSQL with Prisma ORM (15 models)
-- ✅ Docker Compose orchestration
+### Phase 1: Goal Creation & Approval (Must-Have)
+- ✅ Employee goal sheet creation and submission
+- ✅ Thrust Area selection with goal title and description
+- ✅ UoM support: Numeric, %, Timeline, Zero-based
+- ✅ Targets and weightage per goal
+- ✅ Validation rules: 100% total weightage, min 10% per goal, max 8 goals
+- ✅ Manager (L1) approval with inline edits and return for rework
+- ✅ Goal lock on approval, admin unlock only
+- ✅ Shared Goals: manager/admin KPI push with weightage-only edits
+- ✅ Primary owner achievement updates sync across linked goal sheets
 
-### Phase 3: Authentication & RBAC
-- ✅ JWT auth (login, refresh tokens)
-- ✅ Azure AD / Microsoft Entra SSO
-- ✅ Role-based access (Employee, Manager, Admin)
+### Phase 2: Achievement Tracking & Quarterly Check-ins (Must-Have)
+- ✅ Quarterly updates: Planned vs Actual Achievement
+- ✅ Per-goal status: Not Started, On Track, Completed
+- ✅ Manager check-in view and structured comments
+- ✅ Progress score logic by UoM type
 
-### Phase 4: Goal Management
-- ✅ Goal sheet CRUD (max 8 goals, min 10% weight, 100% total)
-- ✅ Submit → Approve → Lock workflow
-- ✅ Manager inline editing during review
-- ✅ Shared/departmental KPI push
+### Check-in Schedule
+- Phase 1: Goal Setting (window opens 1st May)
+- Q1 Check-in (July)
+- Q2 Check-in (October)
+- Q3 Check-in (January)
+- Q4 / Annual (March / April)
 
-### Phase 5: Achievement Tracking
-- ✅ Quarterly check-in (Q1–Q4)
-- ✅ 4 UoM types (Numeric Min/Max, Timeline, Zero-Based)
-- ✅ Auto-computed progress scores
-- ✅ Manager structured check-in comments
-
-### Phase 6: Frontend UI
-- ✅ Employee dashboard + goal creator + check-in forms
-- ✅ Manager dashboard + approval panel + team view
-- ✅ Admin dashboard + cycle/user/audit management
-- ✅ Premium dark theme (Industrial Luxury aesthetic)
-
-### Phase 7: Bonus Features
-- ✅ Analytics (QoQ trends, heatmaps, pie charts)
-- ✅ CSV export
-- ✅ Escalation engine (rule-based auto-alerts)
-- ✅ In-app notification system
-- ✅ Audit trail
-
-### Phase 8: Deployment
-- ✅ Docker Compose (full stack)
-- ✅ Seed data for demo
-- ✅ Production Dockerfiles
+### Good-to-Have Features (Bonus)
+- ✅ Microsoft Entra ID (Azure AD) SSO and org sync
+- ✅ Email notifications and Microsoft Teams deep-links
+- ✅ Escalation module (rule-based, multi-step)
+- ✅ Analytics: QoQ trends, heatmaps, and completion rates
 
 ---
 
