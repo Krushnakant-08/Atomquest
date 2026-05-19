@@ -54,3 +54,5 @@ services:
           type: web
           name: atomquest-backend
           envVarKey: RENDER_EXTERNAL_URL
+      - key: HOSTNAME
+        value: "0.0.0.0"
