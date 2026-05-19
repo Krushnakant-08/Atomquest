@@ -1,0 +1,56 @@
+# ─────────────────────────────────────────────
+# AtomQuest — Render Blueprint (IaC)
+# ─────────────────────────────────────────────
+# Deploy: Push to GitHub → Render Dashboard → New Blueprint → select repo
+# Docs:   https://docs.render.com/infrastructure-as-code
+#
+# DATABASE: Uses Neon (https://neon.tech) free-tier serverless Postgres.
+#   1. Create a project at https://console.neon.tech
+#   2. Copy the connection string
+#   3. Paste it as DATABASE_URL when Render prompts during deploy
+
+services:
+  # ── Backend ─────────────────────────────────
+  - type: web
+    name: atomquest-backend
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false       # Render will prompt you to enter this during deploy
+      - key: JWT_SECRET
+        generateValue: true        # Render auto-generates a random 64-char value
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: JWT_REFRESH_EXPIRES_IN
+        value: 30d
+      - key: PORT
+        value: 5000
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_URL
+        fromService:
+          type: web
+          name: atomquest-frontend
+          property: hostURL
+
+  # ── Frontend ────────────────────────────────
+  - type: web
+    name: atomquest-frontend
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          type: web
+          name: atomquest-backend
+          envVarKey: RENDER_EXTERNAL_URL

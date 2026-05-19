@@ -1,0 +1,251 @@
+// AtomQuest Portal — Prisma Schema
+// Goal Setting & Tracking System
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ──────────────────────────────────────────────
+// ENUMS
+// ──────────────────────────────────────────────
+
+enum Role {
+  EMPLOYEE
+  MANAGER
+  ADMIN
+}
+
+enum UoMType {
+  NUMERIC_MIN  // Higher is better (e.g. Sales Revenue)
+  NUMERIC_MAX  // Lower is better (e.g. TAT, Cost)
+  TIMELINE     // Date-based completion
+  ZERO_BASED   // Zero = 100% success
+}
+
+enum GoalStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  RETURNED
+  LOCKED
+}
+
+enum AchievementStatus {
+  NOT_STARTED
+  ON_TRACK
+  COMPLETED
+}
+
+enum CheckInPeriod {
+  Q1
+  Q2
+  Q3
+  Q4_ANNUAL
+}
+
+enum NotificationType {
+  GOAL_SUBMITTED
+  GOAL_APPROVED
+  GOAL_RETURNED
+  CHECKIN_REMINDER
+  ESCALATION
+}
+
+// ──────────────────────────────────────────────
+// USERS & ORG HIERARCHY
+// ──────────────────────────────────────────────
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String
+  role          Role     @default(EMPLOYEE)
+  department    String?
+  azureAdId     String?  @unique     // Azure AD object ID for SSO
+  passwordHash  String?              // null if SSO-only
+  managerId     String?
+  manager       User?    @relation("ManagerEmployee", fields: [managerId], references: [id])
+  employees     User[]   @relation("ManagerEmployee")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  goalSheets    GoalSheet[]
+  checkIns      CheckIn[]
+  auditLogs     AuditLog[]
+  notifications Notification[]
+  sharedGoalsOwned SharedGoal[] @relation("PrimaryOwner")
+}
+
+// ──────────────────────────────────────────────
+// GOAL CYCLE MANAGEMENT
+// ──────────────────────────────────────────────
+
+model Cycle {
+  id            String   @id @default(cuid())
+  year          Int
+  goalOpenDate  DateTime
+  q1OpenDate    DateTime
+  q2OpenDate    DateTime
+  q3OpenDate    DateTime
+  q4OpenDate    DateTime
+  isActive      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  goalSheets    GoalSheet[]
+}
+
+// ──────────────────────────────────────────────
+// THRUST AREAS
+// ──────────────────────────────────────────────
+
+model ThrustArea {
+  id    String @id @default(cuid())
+  name  String @unique
+  goals Goal[]
+}
+
+// ──────────────────────────────────────────────
+// GOAL SHEETS (per employee per cycle)
+// ──────────────────────────────────────────────
+
+model GoalSheet {
+  id            String     @id @default(cuid())
+  userId        String
+  user          User       @relation(fields: [userId], references: [id])
+  cycleId       String
+  cycle         Cycle      @relation(fields: [cycleId], references: [id])
+  status        GoalStatus @default(DRAFT)
+  managerComment String?
+  submittedAt   DateTime?
+  approvedAt    DateTime?
+  lockedAt      DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  goals         Goal[]
+
+  @@unique([userId, cycleId])
+}
+
+// ──────────────────────────────────────────────
+// INDIVIDUAL GOALS (max 8 per sheet)
+// ──────────────────────────────────────────────
+
+model Goal {
+  id            String     @id @default(cuid())
+  goalSheetId   String
+  goalSheet     GoalSheet  @relation(fields: [goalSheetId], references: [id], onDelete: Cascade)
+  thrustAreaId  String
+  thrustArea    ThrustArea @relation(fields: [thrustAreaId], references: [id])
+  title         String
+  description   String?
+  uomType       UoMType
+  target        Float
+  targetDate    DateTime?  // for TIMELINE UoM
+  weightage     Float      // 10–100, total must = 100%
+  isShared      Boolean    @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  achievements  Achievement[]
+  sharedGoal    SharedGoal?
+}
+
+// ──────────────────────────────────────────────
+// SHARED GOALS
+// ──────────────────────────────────────────────
+
+model SharedGoal {
+  id              String @id @default(cuid())
+  sourceGoalId    String @unique
+  sourceGoal      Goal   @relation(fields: [sourceGoalId], references: [id], onDelete: Cascade)
+  primaryOwnerId  String
+  primaryOwner    User   @relation("PrimaryOwner", fields: [primaryOwnerId], references: [id])
+  linkedGoalIds   String[] // IDs of goals synced to other employees
+}
+
+// ──────────────────────────────────────────────
+// QUARTERLY ACHIEVEMENTS
+// ──────────────────────────────────────────────
+
+model Achievement {
+  id              String            @id @default(cuid())
+  goalId          String
+  goal            Goal              @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  period          CheckInPeriod
+  actualValue     Float?
+  actualDate      DateTime?         // for TIMELINE UoM
+  status          AchievementStatus @default(NOT_STARTED)
+  progressScore   Float?            // system-computed, not a rating
+  updatedAt       DateTime          @updatedAt
+
+  @@unique([goalId, period])
+}
+
+// ──────────────────────────────────────────────
+// MANAGER CHECK-INS
+// ──────────────────────────────────────────────
+
+model CheckIn {
+  id          String        @id @default(cuid())
+  managerId   String
+  manager     User          @relation(fields: [managerId], references: [id])
+  employeeId  String
+  period      CheckInPeriod
+  comment     String
+  createdAt   DateTime      @default(now())
+
+  @@unique([managerId, employeeId, period])
+}
+
+// ──────────────────────────────────────────────
+// AUDIT LOG (post-lock changes)
+// ──────────────────────────────────────────────
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  entityType  String   // "Goal" | "GoalSheet" | "Achievement"
+  entityId    String
+  action      String   // "EDIT" | "UNLOCK" | "APPROVE" | "RETURN"
+  fieldChanged String?
+  oldValue    String?
+  newValue    String?
+  timestamp   DateTime @default(now())
+}
+
+// ──────────────────────────────────────────────
+// NOTIFICATIONS
+// ──────────────────────────────────────────────
+
+model Notification {
+  id          String           @id @default(cuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id])
+  type        NotificationType
+  message     String
+  deepLink    String?
+  isRead      Boolean          @default(false)
+  sentAt      DateTime         @default(now())
+}
+
+// ──────────────────────────────────────────────
+// ESCALATION RULES (Admin-configurable)
+// ──────────────────────────────────────────────
+
+model EscalationRule {
+  id              String   @id @default(cuid())
+  trigger         String   // "GOAL_NOT_SUBMITTED" | "GOAL_NOT_APPROVED" | "CHECKIN_MISSED"
+  thresholdDays   Int
+  notifyEmployee  Boolean  @default(true)
+  notifyManager   Boolean  @default(true)
+  notifyHR        Boolean  @default(false)
+  isActive        Boolean  @default(true)
+}
